@@ -1,0 +1,40 @@
+- name: Add cluster nodes to /etc/hosts
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    block: |
+      192.168.122.9   kube-cp
+      192.168.122.10  kube-wn-1
+      192.168.122.11  kube-wn-2
+      192.168.122.12  kube-wn-3
+
+- name: Turn off swapoff
+  ansible.builtin.command: swapoff -a
+
+- name: Disable swap in fstab
+  ansible.builtin.replace:
+    path: /etc/fstab
+    regexp: '^([^#].*\sswap\s.*)$'
+    replace: '# \1'
+
+- name: Set up overlay and netfilter
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/k8s.conf
+    content: |
+      overlay
+      br_netfilter
+
+- name: Set up ip_forward and nf-call-iptables
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/k8s.conf
+    content: |
+      net.ipv4.ip_forward                 = 1
+      net.bridge.bridge-nf-call-iptables  = 1
+      net.bridge.bridge-nf-call-ip6tables = 1
+
+- name: Reload modules
+  community.general.modprobe:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - overlay
+    - br_netfilter

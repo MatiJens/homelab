@@ -1,0 +1,17 @@
+- name: Common config for all nodes
+  hosts: k8s_cluster
+  become: true
+  roles:
+    - common
+
+- name: Config for control plane
+  hosts: control_plane
+  become: true
+  roles:
+    - control_plane
+
+- name: Config for workers nodes
+  hosts: workers
+  become: true
+  roles:
+    - worker
