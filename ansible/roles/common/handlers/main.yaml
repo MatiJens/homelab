@@ -1,0 +1,7 @@
+- name: Restart containerd and kubelet
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: restarted
+  loop:
+    - containerd
+    - kubelet

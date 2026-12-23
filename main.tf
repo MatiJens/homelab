@@ -146,11 +146,15 @@ resource "libvirt_volume" "cp_cloudinit" {
 resource "libvirt_domain" "wn_vm" {
     count = var.node_count
     name = "wn-vm-${count.index}"
-    memory = "2048"
+    memory = "1536"
     memory_unit   = "MiB"
     vcpu = 2
     type = "kvm"
     running = true
+    
+    cpu = {
+        mode = "host-passthrough"
+    }
 
     os = {
         type = "hvm"
@@ -234,6 +238,10 @@ resource "libvirt_domain" "cp_vm" {
     vcpu = 2
     type = "kvm"
     running = true
+    
+    cpu = {
+        mode = "host-passthrough"
+    }
 
     os = {
         type = "hvm"

@@ -1,2 +1,6 @@
-k8s_version: "v1.38"
+k8s_version: "1.38"
 pod_network_cidr: "10.244.0.0/16"
+control_plane_ip: "192.168.122.9"
+service_subnet: "10.96.0.0/12"
+ansible_user: "kubeadmin"
+calico_version: "3.33.1"
