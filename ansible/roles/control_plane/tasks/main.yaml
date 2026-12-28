@@ -58,4 +58,21 @@
     cmd: kubectl apply -f calico.yaml
     chdir: /home/{{ ansible_user }}
 
+- name: Install local path provisioner (lpp)
+  ansible.builtin.get_url:
+    url: https://raw.githubusercontent.com/rancher/local-path-provisioner/v{{ lpp_version }}/deploy/local-path-storage.yaml
+    dest: /home/{{ ansible_user }}/local-path-storage.yaml
+  become: true
+
+- name: Set local-path as default StorageClass in manifest
+  ansible.builtin.replace:
+    path: /home/{{ ansible_user }}/local-path-storage.yaml
+    regexp: '^  name: local-path\n(provisioner:)'
+    replace: '  name: local-path\n  annotations:\n    storageclass.kubernetes.io/is-default-class: "true"\n\1'
+  become: true
+
+- name: Run lpp
+  ansible.builtin.command:
+    cmd: kubectl apply -f local-path-storage.yaml
+    chdir: /home/{{ ansible_user }}
     

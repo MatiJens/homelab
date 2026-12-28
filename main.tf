@@ -13,7 +13,7 @@ provider "libvirt" {
 variable "node_count" {
     description = "Number of kubernetes wns (wn)"
     type = number
-    default = 3
+    default = 2
 }
 
 resource "libvirt_pool" "project_pool" {
@@ -44,7 +44,7 @@ resource "libvirt_volume" "wn_disk" {
     count = var.node_count
     name = "wn-disk-${count.index}.qcow2"
     pool = libvirt_pool.project_pool.name
-    capacity = 10737418240
+    capacity = 32212254720
 
     target = {
         format = {
@@ -146,7 +146,7 @@ resource "libvirt_volume" "cp_cloudinit" {
 resource "libvirt_domain" "wn_vm" {
     count = var.node_count
     name = "wn-vm-${count.index}"
-    memory = "1536"
+    memory = "2560"
     memory_unit   = "MiB"
     vcpu = 2
     type = "kvm"
@@ -233,7 +233,7 @@ resource "libvirt_domain" "wn_vm" {
 
 resource "libvirt_domain" "cp_vm" {
     name = "cp-vm"
-    memory = "4096"
+    memory = "3072"
     memory_unit   = "MiB"
     vcpu = 2
     type = "kvm"

@@ -3,9 +3,8 @@
     path: "{{ item }}"
     block: |
       192.168.122.9   kube-cp k8s-api
-      192.168.122.10  kube-wn-1
-      192.168.122.11  kube-wn-2
-      192.168.122.12  kube-wn-3
+      192.168.122.10  kube-wn-0
+      192.168.122.11  kube-wn-1
   loop:
     - /etc/hosts
     - /etc/cloud/templates/hosts.debian.tmpl
