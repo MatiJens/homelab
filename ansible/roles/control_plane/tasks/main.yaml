@@ -75,4 +75,23 @@
   ansible.builtin.command:
     cmd: kubectl apply -f local-path-storage.yaml
     chdir: /home/{{ ansible_user }}
-    
+
+- name: Apply secrets
+  ansible.builtin.command:
+    cmd: kubectl apply -f -
+    stdin: "{{ lookup('ansible.builtin.unvault', playbook_dir + '/../secrets.vault.yaml') }}"
+  no_log: true
+
+- name: Copy mlflow manifest
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../ml/mlflow.yaml"
+    dest: "/home/{{ ansible_user }}/mlflow.yaml"
+    owner:  "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0644"
+  become: true
+
+- name: Run MLFlow
+  ansible.builtin.command:
+    cmd: kubectl apply -f mlflow.yaml
+    chdir: "/home/{{ ansible_user }}"

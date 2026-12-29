@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: taxi-evaluate
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: evaluate
+          image: ghcr.io/matijens/taxi-train:1.5
+          env:
+            - name: MLFLOW_TRACKING_URI
+              value: http://mlflow.default.svc.cluster.local:5000
+          args: ["evaluate.py", "--model", "dev", "--months", "2025-02", "2025-03"]
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {memory: 1500Mi}
